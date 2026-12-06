@@ -68,9 +68,6 @@ namespace hooks
 
 		typedef RE::BSEventNotifyControl (animEventHandler::*FnProcessEvent)(RE::BSAnimationGraphEvent &a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *dispatcher);
 
-		// override BSTEventSink
-		virtual RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent *a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *a_eventSource) override;
-
 		RE::BSEventNotifyControl HookedProcessEvent(RE::BSAnimationGraphEvent &a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *src);
 
 		static void HookSink(uintptr_t ptr)
@@ -85,6 +82,9 @@ namespace hooks
 			static animEventHandler singleton;
 			return &singleton;
 		}
+
+		// override BSTEventSink
+		virtual RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent *a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *a_eventSource) override;
 
 		/*Hook anim event sink*/
 		static void Register(bool player, bool NPC)
