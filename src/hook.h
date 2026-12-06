@@ -23,9 +23,9 @@ namespace hooks
 			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
 			// Mount->DoReset3D(true);
 			// Mount->CreateMovementController();
-			//Rider->MoveTo(Mount);
+			Rider->MoveTo(Mount);
 			// Rider->PutActorOnMountQuick();
-			Mount->EvaluatePackage(true, true);
+			// Mount->EvaluatePackage(true, true);
 			RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
 		}
 
