@@ -17,8 +17,23 @@ namespace hooks
 		}
 
 		static void install();
-		
-		
+
+		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
+		{
+			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
+			Rider->MoveTo(Mount);
+		}
+
+		static bool IsHorse(RE::Actor *Actor)
+		{
+			// TODO: Does it cover all the cases?
+			if (Actor->IsHorse() || Actor->IsAMount())
+			{
+				return true;
+			}
+
+			return false;
+		}
 
 	private:
 		OnMeleeHitHook() = default;
@@ -31,7 +46,7 @@ namespace hooks
 
 	};
 
-	class animEventHandler
+	class animEventHandler : public RE::BSTEventSink<RE::BSAnimationGraphEvent>
 	{
 	private:
 		template <class Ty>
@@ -52,6 +67,9 @@ namespace hooks
 		}
 
 		typedef RE::BSEventNotifyControl (animEventHandler::*FnProcessEvent)(RE::BSAnimationGraphEvent &a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *dispatcher);
+
+		// override BSTEventSink
+		virtual RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent *a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *a_eventSource) override;
 
 		RE::BSEventNotifyControl HookedProcessEvent(RE::BSAnimationGraphEvent &a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *src);
 

@@ -1,9 +1,12 @@
 #include "hook.h"
 
+// static const RE::BSFixedString TagMount("SoundPlay.NPCHorseMount");
+// static const RE::BSFixedString TagDismount("SoundPlay.NPCHorseDismount");
+
 namespace hooks
 {
 	class OurEventSink :
-	    public RE::BSTEventSink<RE::TESTrackedStatsEvent>
+	    public RE::BSTEventSink<RE::TESObjectLoadedEvent>
 	{
 		OurEventSink() = default;
 		OurEventSink(const OurEventSink&) = delete;
@@ -18,26 +21,61 @@ namespace hooks
 			return &singleton;
 		}
 
-		RE::BSEventNotifyControl ProcessEvent(const RE::TESTrackedStatsEvent *event, RE::BSTEventSource<RE::TESTrackedStatsEvent> *)
+		RE::BSEventNotifyControl ProcessEvent(const RE::TESObjectLoadedEvent *event, RE::BSTEventSource<RE::TESObjectLoadedEvent> *)
 		{
-			if (!event || event->stat.empty())
+			if (auto Actor = RE::TESForm::LookupByID<RE::Actor>(event->formID))
 			{
-				return RE::BSEventNotifyControl::kContinue;
-			}
+				if (event->loaded)
+				{
+					/*SKSE::log::trace("Loaded {}, pad5 {}, pad6 {}"
+						, Actor->GetName()
+						, std::bitset<8>(Event->pad5).to_string().c_str()
+						, std::bitset<16>(Event->pad6).to_string().c_str());*/
 
-			if (event->stat == "Dragon Souls Collected")
-			{
-				const auto player = RE::PlayerCharacter::GetSingleton();
+					if (OnMeleeHitHook::IsHorse(Actor))
+					{
+						//	SKSE::log::trace("AddAnimationGraphEventSink: {}", Actor->GetName());
+						Actor->AddAnimationGraphEventSink(animEventHandler::GetSingleton());
 
-				player->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kHealth, 10.0f);
-				player->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kStamina, 10.0f);
-				player->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kMagicka, 10.0f);
+						// if (!GetPostLoadGame())
+						// {
+						// 	return RE::BSEventNotifyControl::kContinue;
+						// }
 
-				player->AsActorValueOwner()->RestoreActorValue(RE::ActorValue::kHealth, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kHealth));
-				player->AsActorValueOwner()->RestoreActorValue(RE::ActorValue::kStamina, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kStamina));
-				player->AsActorValueOwner()->RestoreActorValue(RE::ActorValue::kMagicka, player->AsActorValueOwner()->GetPermanentActorValue(RE::ActorValue::kMagicka));
+						RE::NiPointer<RE::Actor> RiderPtr;
 
-				RE::SendHUDMessage::ShowHUDMessage("The dragon soul strengthens your vital essence.");
+						if (Actor->GetMountedBy(RiderPtr))
+						{
+							OnMeleeHitHook::FixMount(RiderPtr.get(), Actor);
+						}
+						
+					}
+					else if (Actor->IsOnMount())
+					{
+						// if (!GetPostLoadGame())
+						// {
+						// 	return RE::BSEventNotifyControl::kContinue;
+						// }
+
+						RE::NiPointer<RE::Actor> RidePtr;
+
+						if (Actor->GetMount(RidePtr))
+						{
+							if (OnMeleeHitHook::IsHorse(RidePtr.get()))
+							{
+								OnMeleeHitHook::FixMount(Actor, RidePtr.get());
+							}
+						}
+					}
+				}
+				else
+				{
+					if (OnMeleeHitHook::IsHorse(Actor))
+					{
+						//	SKSE::log::trace("RemoveAnimationGraphEventSink: {}", Actor->GetName());
+						Actor->RemoveAnimationGraphEventSink(animEventHandler::GetSingleton());
+					}
+				}
 			}
 
 			return RE::BSEventNotifyControl::kContinue;
@@ -56,18 +94,15 @@ namespace hooks
 		RE::Actor *a_actor = const_cast<RE::TESObjectREFR *>(a_event.holder)->As<RE::Actor>();
 		switch (hash(a_event.tag.c_str(), a_event.tag.size()))
 		{
-		case "blockStartOut"_h:
-			// FixPermaBlock::CheckBlockBash(a_actor);
-			break;
-
-		case "blockStop"_h:
-			// if (a_actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kBash)
-			// {
-			// 	if (!FixPermaBlock::GetBoolVariable(a_actor, "IsSprinting"))
-			// 	{
-			// 		FixPermaBlock::CheckBlockBash(a_actor, true);
-			// 	}
-			// }
+		case "SoundPlay"_h:
+			if (a_event.payload == "NPCHorseMount")
+			{
+				RE::NiPointer<RE::Actor> RiderPtr;
+				if (a_actor->GetMountedBy(RiderPtr))
+				{
+					OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
+				}
+			}
 			break;
 
 		default:
@@ -83,7 +118,7 @@ namespace hooks
 
 		auto eventSink = OurEventSink::GetSingleton();
 		auto* eventSourceHolder = RE::ScriptEventSourceHolder::GetSingleton();
-		eventSourceHolder->AddEventSink<RE::TESTrackedStatsEvent>(eventSink);
+		eventSourceHolder->AddEventSink<RE::TESObjectLoadedEvent>(eventSink);
 	}
 
 }
