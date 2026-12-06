@@ -94,11 +94,11 @@ namespace hooks
 		RE::Actor *a_actor = const_cast<RE::TESObjectREFR *>(a_event.holder)->As<RE::Actor>();
 		switch (hash(a_event.tag.c_str(), a_event.tag.size()))
 		{
-		case "SoundPlay"_h:
-			if (a_event.payload == "NPCHorseMount")
+		case "SoundPlay.NPCHorseMount"_h:
+			if (a_actor)
 			{
 				RE::NiPointer<RE::Actor> RiderPtr;
-				if (a_actor->GetMountedBy(RiderPtr))
+				if (a_actor->GetMountedBy(RiderPtr) && !RiderPtr->IsPlayerRef())
 				{
 					OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
 				}
