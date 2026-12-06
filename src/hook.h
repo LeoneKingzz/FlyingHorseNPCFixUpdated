@@ -24,7 +24,7 @@ namespace hooks
 			// Mount->DoReset3D(true);
 			// Mount->CreateMovementController();
 			//Rider->MoveTo(Mount);
-			Rider->PutActorOnMountQuick();
+			// Rider->PutActorOnMountQuick();
 			Mount->EvaluatePackage(true, true);
 			RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
 		}
