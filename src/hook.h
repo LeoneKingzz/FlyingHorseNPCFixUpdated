@@ -22,6 +22,8 @@ namespace hooks
 		{
 			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
 			Rider->MoveTo(Mount);
+			Rider->PutActorOnMountQuick();
+			RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
 		}
 
 		static bool IsHorse(RE::Actor *Actor)
