@@ -46,7 +46,7 @@ namespace hooks
 
 	};
 
-	class animEventHandler : public RE::BSTEventSink<RE::BSAnimationGraphEvent>
+	class animEventHandler
 	{
 	private:
 		template <class Ty>
@@ -83,8 +83,8 @@ namespace hooks
 			return &singleton;
 		}
 
-		// override BSTEventSink
-		virtual RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent *a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *a_eventSource) override;
+		// // override BSTEventSink
+		// virtual RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent *a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *a_eventSource) override;
 
 		/*Hook anim event sink*/
 		static void Register(bool player, bool NPC)

@@ -23,7 +23,7 @@ namespace hooks
 
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESObjectLoadedEvent *event, RE::BSTEventSource<RE::TESObjectLoadedEvent> *)
 		{
-			if (auto Actor = RE::TESForm::LookupByID<RE::Actor>(event->formID))
+			if (auto a_actor = RE::TESForm::LookupByID<RE::Actor>(event->formID); a_actor)
 			{
 				if (event->loaded)
 				{
@@ -32,10 +32,10 @@ namespace hooks
 						, std::bitset<8>(Event->pad5).to_string().c_str()
 						, std::bitset<16>(Event->pad6).to_string().c_str());*/
 
-					if (OnMeleeHitHook::IsHorse(Actor))
+					if (OnMeleeHitHook::IsHorse(a_actor))
 					{
 						//	SKSE::log::trace("AddAnimationGraphEventSink: {}", Actor->GetName());
-						Actor->AddAnimationGraphEventSink(animEventHandler::GetSingleton());
+						// Actor->AddAnimationGraphEventSink(animEventHandler::GetSingleton());
 
 						// if (!GetPostLoadGame())
 						// {
@@ -44,13 +44,13 @@ namespace hooks
 
 						RE::NiPointer<RE::Actor> RiderPtr;
 
-						if (Actor->GetMountedBy(RiderPtr))
+						if (a_actor->GetMountedBy(RiderPtr))
 						{
-							OnMeleeHitHook::FixMount(RiderPtr.get(), Actor);
+							OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
 						}
 						
 					}
-					else if (Actor->IsOnMount())
+					else if (a_actor->IsOnMount())
 					{
 						// if (!GetPostLoadGame())
 						// {
@@ -59,21 +59,21 @@ namespace hooks
 
 						RE::NiPointer<RE::Actor> RidePtr;
 
-						if (Actor->GetMount(RidePtr))
+						if (a_actor->GetMount(RidePtr))
 						{
 							if (OnMeleeHitHook::IsHorse(RidePtr.get()))
 							{
-								OnMeleeHitHook::FixMount(Actor, RidePtr.get());
+								OnMeleeHitHook::FixMount(a_actor, RidePtr.get());
 							}
 						}
 					}
 				}
 				else
 				{
-					if (OnMeleeHitHook::IsHorse(Actor))
+					if (OnMeleeHitHook::IsHorse(a_actor))
 					{
 						//	SKSE::log::trace("RemoveAnimationGraphEventSink: {}", Actor->GetName());
-						Actor->RemoveAnimationGraphEventSink(animEventHandler::GetSingleton());
+						// Actor->RemoveAnimationGraphEventSink(animEventHandler::GetSingleton());
 					}
 				}
 			}
