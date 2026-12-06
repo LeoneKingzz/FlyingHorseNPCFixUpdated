@@ -21,8 +21,11 @@ namespace hooks
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
 			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
-			Rider->MoveTo(Mount);
-			// Rider->PutActorOnMountQuick();
+			Mount->DoReset3D(true);
+			Mount->CreateMovementController();
+			Mount->EvaluatePackage(true, true);
+			//Rider->MoveTo(Mount);
+			Rider->PutActorOnMountQuick();
 			RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
 		}
 
