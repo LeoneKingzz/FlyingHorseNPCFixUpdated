@@ -24,7 +24,8 @@ namespace hooks
 			// Mount->DoReset3D(true);
 			// Mount->CreateMovementController();
 			// Rider->MoveTo(Mount);
-			Mount->Get3D()->collisionObject.reset();
+			Rider->Get3D()->collisionObject.reset();
+			Rider->EvaluatePackage(true);
 			// Rider->PutActorOnMountQuick();
 			// Mount->EvaluatePackage(true, true);
 			// RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
