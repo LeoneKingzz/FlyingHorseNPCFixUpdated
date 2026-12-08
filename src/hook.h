@@ -21,8 +21,9 @@ namespace hooks
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
 			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
-			Rider->SetGraphVariableBool("bIsRiding", true);
-			Mount->GetActorRuntimeData().movementController.get()->SetControlsDriven();
+			// Rider->SetGraphVariableBool("bIsRiding", true);
+			// Mount->GetActorRuntimeData().movementController.get()->SetControlsDriven();
+			Rider->SetGraphVariableBool("bAnimationDriven", true);
 			Mount->SetGraphVariableBool("bAnimationDriven", true);
 
 			// RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
