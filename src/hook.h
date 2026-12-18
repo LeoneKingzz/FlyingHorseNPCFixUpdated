@@ -18,6 +18,15 @@ namespace hooks
 
 		static void install();
 
+		static void install_protected()
+		{
+			Install_Update();
+		}
+
+		void Update(RE::Actor *a_actor, float a_delta);
+		void RegisterforUpdate(RE::Actor *a_actor, std::tuple<RE::FormID , std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string> data);
+		void Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now);
+
 		static void SetFlyState(RE::Actor *a_actor, RE::FLY_STATE a_state)
 		{
 			using func_t = bool (*)(RE::Actor *, std::uint32_t);
@@ -63,6 +72,22 @@ namespace hooks
 		OnMeleeHitHook& operator=(const OnMeleeHitHook&) = delete;
 		OnMeleeHitHook& operator=(OnMeleeHitHook&&) = delete;
 
+	protected:
+		struct Actor_Update
+		{
+			static void thunk(RE::Actor *a_actor, float a_delta)
+			{
+				func(a_actor, a_delta);
+				GetSingleton()->Update(a_actor, g_deltaTime);
+			}
+			static inline REL::Relocation<decltype(thunk)> func;
+		};
+
+		static void Install_Update()
+		{
+			stl::write_vfunc<RE::Character, 0xAD, Actor_Update>();
+		}
+		std::unordered_map<RE::Actor *, std::vector<std::tuple<RE::FormID , std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string>>> _Timer;
 	};
 
 	class animEventHandler

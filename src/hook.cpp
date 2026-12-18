@@ -100,7 +100,7 @@ namespace hooks
 				RE::NiPointer<RE::Actor> RiderPtr;
 				if (a_actor->GetMountedBy(RiderPtr) && !RiderPtr->IsPlayerRef())
 				{
-					OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
+					OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 1000ms, "Horse_Update"));
 				}
 			}
 			break;
@@ -113,6 +113,76 @@ namespace hooks
 	}
 
 	std::unordered_map<uint64_t, animEventHandler::FnProcessEvent> animEventHandler::fnHash;
+
+	void OnMeleeHitHook::RegisterforUpdate(RE::Actor *a_actor, std::tuple<RE::FormID , std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string> data)
+	{
+		auto itt = _Timer.find(a_actor);
+		if (itt == _Timer.end())
+		{
+			std::vector<std::tuple<RE::FormID , std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string>> Hen;
+			Hen.push_back(data);
+			_Timer.insert({a_actor, Hen});
+		}
+		else
+		{
+			itt->second.push_back(data);
+		}
+	}
+
+	void OnMeleeHitHook::Update(RE::Actor *a_actor, [[maybe_unused]] float a_delta)
+	{
+		if (a_actor->GetActorRuntimeData().currentProcess && a_actor->GetActorRuntimeData().currentProcess->InHighProcess() && a_actor->Is3DLoaded())
+		{
+
+			GetSingleton()->Process_Updates(a_actor, std::chrono::steady_clock::now());
+		}
+	}
+
+	void OnMeleeHitHook::Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now)
+	{
+		if (a_actor == nullptr)
+		{
+			return;
+		}
+
+		const auto &it = _Timer.find(a_actor);
+
+		if (it != _Timer.end())
+		{
+			if (!it->second.empty())
+			{
+				for (auto data : it->second)
+				{
+					if (duration_cast<std::chrono::milliseconds>(time_now - std::get<1>(data)).count() >= std::get<2>(data).count())
+					{
+						auto H = RE::TESDataHandler::GetSingleton();
+						switch (hash(std::get<3>(data).c_str(), std::get<3>(data).size()))
+						{
+						case "Horse_Update"_h:
+							if (const auto a_horse = RE::TESForm::LookupByID<RE::Actor>(std::get<0>(data)); a_horse)
+							{
+								OnMeleeHitHook::FixMount(a_actor, a_horse);
+							}
+
+							break;
+
+						default:
+							break;
+						}
+						std::vector<std::tuple<RE::FormID, std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string>>::iterator position = std::find(it->second.begin(), it->second.end(), data);
+						if (position != it->second.end())
+						{
+							it->second.erase(position);
+						}
+					}
+				}
+			}
+			else
+			{
+				_Timer.erase(it);
+			}
+		}
+	}
 
 	void OnMeleeHitHook::install(){
 
