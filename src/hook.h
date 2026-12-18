@@ -36,11 +36,11 @@ namespace hooks
 
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
-			Rider->AsActorState()->actorState1.sitSleepState = RE::SIT_SLEEP_STATE::kRidingMount;
-			Rider->SetGraphVariableBool("bIsRiding", true);
 			Rider->SetPosition(Mount->GetPosition(), true);
 			Rider->Update3DPosition(false);
 			Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
+			Rider->AsActorState()->actorState1.sitSleepState = RE::SIT_SLEEP_STATE::kRidingMount;
+			Rider->SetGraphVariableBool("bIsRiding", true);
 		}
 
 		//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
