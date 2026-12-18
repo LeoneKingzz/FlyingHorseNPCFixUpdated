@@ -155,7 +155,6 @@ namespace hooks
 				{
 					if (duration_cast<std::chrono::milliseconds>(time_now - std::get<1>(data)).count() >= std::get<2>(data).count())
 					{
-						auto H = RE::TESDataHandler::GetSingleton();
 						switch (hash(std::get<3>(data).c_str(), std::get<3>(data).size()))
 						{
 						case "Horse_Update"_h:
