@@ -27,8 +27,8 @@ namespace hooks
 
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
-			Rider->SetCollision(false);
-			Rider->DetachCharController();
+			Rider->AsActorState()->actorState1.sitSleepState = RE::SIT_SLEEP_STATE::kRidingMount;
+			Rider->SetGraphVariableBool("bIsRiding", true);
 			Rider->SetPosition(Mount->GetPosition(), true);
 			Rider->Update3DPosition(false);
 			Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
