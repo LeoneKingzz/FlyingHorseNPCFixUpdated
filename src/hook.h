@@ -27,6 +27,7 @@ namespace hooks
 
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
+			Rider->SetCollision(false);
 			Rider->DetachCharController();
 			Rider->SetPosition(Mount->GetPosition(), true);
 			Rider->Update3DPosition(false);
