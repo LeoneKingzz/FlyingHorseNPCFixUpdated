@@ -18,12 +18,26 @@ namespace hooks
 
 		static void install();
 
+		static void SetFlyState(RE::Actor *a_actor, RE::FLY_STATE a_state)
+		{
+			using func_t = bool (*)(RE::Actor *, std::uint32_t);
+			static REL::Relocation<func_t> func{RELOCATION_ID(36922, 37947)};
+			func(a_actor, static_cast<std::uint32_t>(a_state));
+		}
+
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
+			Rider->SetPosition(Mount->GetPosition(), true);
+			Rider->Update3DPosition(false);
+
+			if (Mount->GetActorRuntimeData().movementController && Mount->GetActorRuntimeData().movementController.get())
+			{
+				Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
+			}
 			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
 			// Rider->SetGraphVariableBool("bIsRiding", true);
 			// Mount->GetActorRuntimeData().movementController.get()->SetControlsDriven();
-			Rider->GetCharController();
+			// Rider->GetCharController();
 			// Rider->SetGraphVariableBool("bAnimationDriven", true);
 			// Mount->SetGraphVariableBool("bAnimationDriven", true);
 
