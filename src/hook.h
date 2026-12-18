@@ -27,22 +27,20 @@ namespace hooks
 
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
+			Rider->DetachCharController();
 			Rider->SetPosition(Mount->GetPosition(), true);
 			Rider->Update3DPosition(false);
-
-			if (Mount->GetActorRuntimeData().movementController && Mount->GetActorRuntimeData().movementController.get())
-			{
-				Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
-			}
-			//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
-			// Rider->SetGraphVariableBool("bIsRiding", true);
-			// Mount->GetActorRuntimeData().movementController.get()->SetControlsDriven();
-			// Rider->GetCharController();
-			// Rider->SetGraphVariableBool("bAnimationDriven", true);
-			// Mount->SetGraphVariableBool("bAnimationDriven", true);
-
-			// RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
+			Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
 		}
+
+		//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
+		// Rider->SetGraphVariableBool("bIsRiding", true);
+		// Mount->GetActorRuntimeData().movementController.get()->SetControlsDriven();
+		// Rider->GetCharController();
+		// Rider->SetGraphVariableBool("bAnimationDriven", true);
+		// Mount->SetGraphVariableBool("bAnimationDriven", true);
+
+		// RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
 
 		static bool IsHorse(RE::Actor *Actor)
 		{
