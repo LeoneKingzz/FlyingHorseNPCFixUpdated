@@ -59,9 +59,9 @@ namespace hooks
 
 			pos = base + root->world.rotate * offset;
 
-			if (a_passenger->GetCharController())
+			if (a_horse->GetCharController())
 			{
-				a_passenger->DetachCharController(); // no capsule: nothing to collide with the horse, no AI walking
+				a_horse->DetachCharController(); // no capsule: nothing to collide with the horse, no AI walking
 			}
 			a_passenger->data.location = pos;
 			a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
