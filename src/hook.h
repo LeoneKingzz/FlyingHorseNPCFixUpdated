@@ -34,18 +34,43 @@ namespace hooks
 			func(a_actor, static_cast<std::uint32_t>(a_state));
 		}
 
-		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
+		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string)
 		{
-			// Rider->PutActorOnMountQuick();
-			Rider->GetCharController()->direction = Mount->GetCharController()->direction;
-			Rider->GetCharController()->deltaPos = Mount->GetCharController()->deltaPos;
-			Rider->GetCharController()->center = Mount->GetCharController()->center;
-			Rider->GetCharController()->acrobatics = Mount->GetCharController()->acrobatics;
-			Rider->GetCharController()->forwardVec = Mount->GetCharController()->forwardVec;
-			Rider->SetPosition(Mount->GetPosition(), true);
-			Rider->Update3DPosition(false);
-			// Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
-			// Rider->CreateMovementController();
+			auto result = false;
+			a_actor->GetGraphVariableBool(a_string, result);
+			return result;
+		}
+
+		static void FixMount(RE::Actor *a_passenger, RE::Actor *a_horse)
+		{
+			auto root = a_horse->Get3D();
+			if (!root || !a_passenger->Get3D())
+				return;
+			const float hyaw = a_horse->data.angle.z;
+			float yaw = hyaw;
+			RE::NiPoint3 pos;
+
+			static RE::BSFixedString anchorName("SaddleBone");
+			RE::NiAVObject *anchor = root->GetObjectByName(anchorName);
+			const RE::NiPoint3 base = anchor ? anchor->world.translate : root->world.translate;
+			RE::NiPoint3 offset;
+
+			offset = {0.0f, -4.0f, -4.0f}; // side, back, up
+
+			pos = base + root->world.rotate * offset;
+
+			if (a_passenger->GetCharController())
+			{
+				a_passenger->DetachCharController(); // no capsule: nothing to collide with the horse, no AI walking
+			}
+			a_passenger->data.location = pos;
+			a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
+			a_passenger->Update3DPosition(true);
+
+			if (!GetBoolVariable(a_passenger, "bIsRiding"))
+			{
+				a_passenger->NotifyAnimationGraph("HorseEnterInstant");
+			}
 		}
 
 		//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
