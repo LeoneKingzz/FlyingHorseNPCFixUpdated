@@ -63,7 +63,8 @@ namespace hooks
 			// {
 			// 	a_passenger->DetachCharController(); // no capsule: nothing to collide with the horse, no AI walking
 			// }
-			a_passenger->GetCharController()->flags.reset();
+			//a_passenger->GetCharController()->flags.reset();
+			a_passenger->SetGraphVariableBool("bSprintOK", false);
 			// if (!a_passenger->GetCharController()->flags.all(RE::CHARACTER_FLAGS::kAllowJumpNoContact))
 			// {
 			// 	a_passenger->GetCharController()->flags |= RE::CHARACTER_FLAGS::kAllowJumpNoContact;
