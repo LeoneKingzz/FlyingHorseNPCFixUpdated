@@ -37,9 +37,13 @@ namespace hooks
 		static void FixMount(RE::Actor *Rider, RE::Actor *Mount)
 		{
 			// Rider->PutActorOnMountQuick();
-			Rider->GetCharController()->TryMoveTo(Mount->GetCharController()->center, nullptr, true);
-			// Rider->SetPosition(Mount->GetPosition(), true);
-			// Rider->Update3DPosition(false);
+			Rider->GetCharController()->direction = Mount->GetCharController()->direction;
+			Rider->GetCharController()->deltaPos = Mount->GetCharController()->deltaPos;
+			Rider->GetCharController()->center = Mount->GetCharController()->center;
+			Rider->GetCharController()->acrobatics = Mount->GetCharController()->acrobatics;
+			Rider->GetCharController()->forwardVec = Mount->GetCharController()->forwardVec;
+			Rider->SetPosition(Mount->GetPosition(), true);
+			Rider->Update3DPosition(false);
 			// Mount->GetActorRuntimeData().movementController.get()->SetAIDriven();
 			// Rider->CreateMovementController();
 		}

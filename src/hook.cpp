@@ -100,7 +100,7 @@ namespace hooks
 				RE::NiPointer<RE::Actor> RiderPtr;
 				if (a_actor->GetMountedBy(RiderPtr) && !RiderPtr->IsPlayerRef())
 				{
-					OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 4000ms, "Horse_Update"));
+					OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 3000ms, "Horse_Update"));
 				}
 			}
 			break;
