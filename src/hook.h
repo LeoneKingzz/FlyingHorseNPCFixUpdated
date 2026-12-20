@@ -43,40 +43,43 @@ namespace hooks
 
 		static void FixMount(RE::Actor *a_passenger, RE::Actor *a_horse)
 		{
-			auto root = a_horse->Get3D();
-			if (!root || !a_passenger->Get3D())
-				return;
-			const float hyaw = a_horse->data.angle.z;
-			float yaw = hyaw;
-			RE::NiPoint3 pos;
+			// auto root = a_horse->Get3D();
+			// if (!root || !a_passenger->Get3D())
+			// 	return;
+			// const float hyaw = a_horse->data.angle.z;
+			// float yaw = hyaw;
+			// RE::NiPoint3 pos;
 
-			static RE::BSFixedString anchorName("SaddleBone");
-			RE::NiAVObject *anchor = root->GetObjectByName(anchorName);
-			const RE::NiPoint3 base = anchor ? anchor->world.translate : root->world.translate;
-			RE::NiPoint3 offset;
+			// static RE::BSFixedString anchorName("SaddleBone");
+			// RE::NiAVObject *anchor = root->GetObjectByName(anchorName);
+			// const RE::NiPoint3 base = anchor ? anchor->world.translate : root->world.translate;
+			// RE::NiPoint3 offset;
 
-			offset = {0.0f, -4.0f, -4.0f}; // side, back, up
+			// offset = {0.0f, -4.0f, -4.0f}; // side, back, up
 
-			pos = base + root->world.rotate * offset;
+			// pos = base + root->world.rotate * offset;
 
-			if (a_passenger->GetCharController())
-			{
-				a_passenger->DetachCharController(); // no capsule: nothing to collide with the horse, no AI walking
-			}
-			a_passenger->GetCharController()->flags.reset();
+			// if (a_passenger->GetCharController())
+			// {
+			// 	a_passenger->DetachCharController(); // no capsule: nothing to collide with the horse, no AI walking
+			// }
+			// a_passenger->GetCharController()->flags.reset();
 			
-			if (!a_passenger->GetCharController()->flags.all(RE::CHARACTER_FLAGS::kAllowJumpNoContact))
-			{
-				a_passenger->GetCharController()->flags |= RE::CHARACTER_FLAGS::kAllowJumpNoContact;
-			}
-			a_passenger->data.location = pos;
-			a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
-			a_passenger->Update3DPosition(true);
+			// if (!a_passenger->GetCharController()->flags.all(RE::CHARACTER_FLAGS::kAllowJumpNoContact))
+			// {
+			// 	a_horse->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
+			// }
+			// a_passenger->data.location = pos;
+			// a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
+			// a_passenger->Update3DPosition(true);
 
-			if (!GetBoolVariable(a_passenger, "bIsRiding"))
-			{
-				a_passenger->NotifyAnimationGraph("HorseEnterInstant");
-			}
+			// if (!GetBoolVariable(a_passenger, "bIsRiding"))
+			// {
+			// 	a_passenger->NotifyAnimationGraph("HorseEnterInstant");
+			// }
+
+			a_horse->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
+			a_horse->SetGraphVariableBool("bSprintOK", true);
 		}
 
 		//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
