@@ -86,7 +86,7 @@ namespace hooks
 			// a_horse->GetCharController()->context.currentState;
 			// a_horse->GetActorRuntimeData().movementController->;
 
-			// a_horse->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
+			a_passenger->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
 			// a_horse->SetGraphVariableBool("bSprintOK", true);
 		}
 
