@@ -43,42 +43,45 @@ namespace hooks
 
 		static void FixMount(RE::Actor *a_passenger, RE::Actor *a_horse)
 		{
-			auto root = a_horse->Get3D();
-			if (!root || !a_passenger->Get3D())
-				return;
-			const float hyaw = a_horse->data.angle.z;
-			float yaw = hyaw;
-			RE::NiPoint3 pos;
+			// auto root = a_horse->Get3D();
+			// if (!root || !a_passenger->Get3D())
+			// 	return;
+			// const float hyaw = a_horse->data.angle.z;
+			// float yaw = hyaw;
+			// RE::NiPoint3 pos;
 
-			static RE::BSFixedString anchorName("SaddleBone");
-			RE::NiAVObject *anchor = root->GetObjectByName(anchorName);
-			const RE::NiPoint3 base = anchor ? anchor->world.translate : root->world.translate;
-			RE::NiPoint3 offset;
+			// static RE::BSFixedString anchorName("SaddleBone");
+			// RE::NiAVObject *anchor = root->GetObjectByName(anchorName);
+			// const RE::NiPoint3 base = anchor ? anchor->world.translate : root->world.translate;
+			// RE::NiPoint3 offset;
 
-			offset = {0.0f, -4.0f, -4.0f}; // side, back, up
+			// offset = {0.0f, -4.0f, -4.0f}; // side, back, up
 
-			pos = base + root->world.rotate * offset;
+			// pos = base + root->world.rotate * offset;
 			
-			// if (!a_passenger->GetCharController()->flags.all(RE::CHARACTER_FLAGS::kAllowJumpNoContact))
+			// // if (!a_passenger->GetCharController()->flags.all(RE::CHARACTER_FLAGS::kAllowJumpNoContact))
+			// // {
+			// // 	a_horse->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
+			// // }
+			// a_passenger->data.location = pos;
+			// a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
+			// a_passenger->Update3DPosition(true);
+
+			// if (!GetBoolVariable(a_passenger, "bIsRiding"))
 			// {
-			// 	a_horse->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
+			// 	a_passenger->NotifyAnimationGraph("HorseEnterInstant");
 			// }
-			a_passenger->data.location = pos;
-			a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
-			a_passenger->Update3DPosition(true);
 
-			if (!GetBoolVariable(a_passenger, "bIsRiding"))
-			{
-				a_passenger->NotifyAnimationGraph("HorseEnterInstant");
-			}
+			// if (auto* hc = a_horse->GetCharController()) hc->flags.reset(RE::CHARACTER_FLAGS::kNoCharacterCollisions);
 
-			if (auto* hc = a_horse->GetCharController()) hc->flags.reset(RE::CHARACTER_FLAGS::kNoCharacterCollisions);
+			// auto* pc = a_passenger->GetCharController();
+            // if (pc) pc->SetLinearVelocityImpl(RE::hkVector4(0.0f, 0.0f, 0.0f, 0.0f));
 
-			auto* pc = a_passenger->GetCharController();
-            if (pc) pc->SetLinearVelocityImpl(RE::hkVector4(0.0f, 0.0f, 0.0f, 0.0f));
+			// a_horse->GetActorRuntimeData().movementController->actor = a_passenger;
+			// a_horse->GetActorRuntimeData().actorMover->actor = a_passenger;
+			a_horse->ActivateRef(a_passenger, 1, nullptr, 1, true);
 
-			a_horse->GetActorRuntimeData().movementController->actor = a_passenger;
-			a_horse->GetActorRuntimeData().actorMover->actor = a_passenger;
+			a_passenger->SetMotionType(RE::hkpMotion::MotionType::kDynamic);
 			// a_horse->GetCharController()->context.currentState;
 			// a_horse->GetActorRuntimeData().movementController->;
 
