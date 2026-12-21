@@ -79,9 +79,10 @@ namespace hooks
 
 			// a_horse->GetActorRuntimeData().movementController->actor = a_passenger;
 			// a_horse->GetActorRuntimeData().actorMover->actor = a_passenger;
-			a_horse->ActivateRef(a_passenger, 1, nullptr, 1, true);
+			// a_horse->ActivateRef(a_passenger, 1, nullptr, 1, true);
 
-			a_passenger->SetMotionType(RE::hkpMotion::MotionType::kDynamic);
+			// a_passenger->SetMotionType(RE::hkpMotion::MotionType::kCharacter);
+			a_passenger->SetGraphVariableBool("bAnimationDriven", false);
 			// a_horse->GetCharController()->context.currentState;
 			// a_horse->GetActorRuntimeData().movementController->;
 
