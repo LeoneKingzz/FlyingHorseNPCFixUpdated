@@ -95,12 +95,14 @@ namespace hooks
 		switch (hash(a_event.tag.c_str(), a_event.tag.size()))
 		{
 		case "SoundPlay.NPCHorseMount"_h:
+		case "SoundPlay.NPCHorseDismount"_h:
 			if (a_actor)
 			{
 				RE::NiPointer<RE::Actor> RiderPtr;
-				if (a_actor->GetMountedBy(RiderPtr) && !RiderPtr->IsPlayerRef())
+				if (a_actor->GetMountedBy(RiderPtr) && RiderPtr && !RiderPtr->IsPlayerRef() && RiderPtr->GetDisplayFullName() == "Inigo")
 				{
-					OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 3000ms, "Horse_Update"));
+					OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
+					// OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 3000ms, "Horse_Update"));
 				}
 			}
 			break;

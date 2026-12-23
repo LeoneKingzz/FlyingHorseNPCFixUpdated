@@ -6,7 +6,7 @@ void MessageHandler(SKSE::MessagingInterface::Message *a_msg)
     {
     case SKSE::MessagingInterface::kDataLoaded:
         hooks::animEventHandler::Register(false, true);
-        hooks::OnMeleeHitHook::install();
+        // hooks::OnMeleeHitHook::install();
 
         break;
 
@@ -24,7 +24,7 @@ void Init()
 
 void Load([[maybe_unused]] bool VR)
 {
-    hooks::OnMeleeHitHook::install_protected();
+    // hooks::OnMeleeHitHook::install_protected();
     // hooks::InstallCombat(VR);
     // hooks::DrinkPotionHook::Install();
 }

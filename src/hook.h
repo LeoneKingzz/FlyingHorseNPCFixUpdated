@@ -43,61 +43,14 @@ namespace hooks
 
 		static void FixMount(RE::Actor *a_passenger, RE::Actor *a_horse)
 		{
-			// auto root = a_horse->Get3D();
-			// if (!root || !a_passenger->Get3D())
-			// 	return;
-			// const float hyaw = a_horse->data.angle.z;
-			// float yaw = hyaw;
-			// RE::NiPoint3 pos;
-
-			// static RE::BSFixedString anchorName("SaddleBone");
-			// RE::NiAVObject *anchor = root->GetObjectByName(anchorName);
-			// const RE::NiPoint3 base = anchor ? anchor->world.translate : root->world.translate;
-			// RE::NiPoint3 offset;
-
-			// offset = {0.0f, -4.0f, -4.0f}; // side, back, up
-
-			// pos = base + root->world.rotate * offset;
-			
-			// // if (!a_passenger->GetCharController()->flags.all(RE::CHARACTER_FLAGS::kAllowJumpNoContact))
-			// // {
-			// // 	a_horse->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
-			// // }
-			// a_passenger->data.location = pos;
-			// a_passenger->data.angle = RE::NiPoint3{0.0f, 0.0f, yaw};
-			// a_passenger->Update3DPosition(true);
-
-			// if (!GetBoolVariable(a_passenger, "bIsRiding"))
-			// {
-			// 	a_passenger->NotifyAnimationGraph("HorseEnterInstant");
-			// }
-
-			// if (auto* hc = a_horse->GetCharController()) hc->flags.reset(RE::CHARACTER_FLAGS::kNoCharacterCollisions);
-
-			// auto* pc = a_passenger->GetCharController();
-            // if (pc) pc->SetLinearVelocityImpl(RE::hkVector4(0.0f, 0.0f, 0.0f, 0.0f));
-
-			// a_horse->GetActorRuntimeData().movementController->actor = a_passenger;
-			// a_horse->GetActorRuntimeData().actorMover->actor = a_passenger;
-			// a_horse->ActivateRef(a_passenger, 1, nullptr, 1, true);
-
-			// a_passenger->SetMotionType(RE::hkpMotion::MotionType::kCharacter);
-			a_passenger->SetGraphVariableBool("bAnimationDriven", false);
-			// a_horse->GetCharController()->context.currentState;
-			// a_horse->GetActorRuntimeData().movementController->;
-
-			a_passenger->GetCharController()->flags |= RE::CHARACTER_FLAGS::kNoCharacterCollisions;
-			// a_horse->SetGraphVariableBool("bSprintOK", true);
+			auto console = RE::UI::GetSingleton()->GetMenu<RE::Console>();
+			if (!console)
+			{
+				return;
+			}
+			console->SetSelectedRef(a_passenger);
+			console->ExecuteCommand("tcl");
 		}
-
-		//	SKSE::log::trace("Fixing mount physics between {} and {}.", Rider->GetName(), Mount->GetName());
-		// Rider->SetGraphVariableBool("bIsRiding", true);
-		// Mount->GetActorRuntimeData().movementController.get()->SetControlsDriven();
-		// Rider->GetCharController();
-		// Rider->SetGraphVariableBool("bAnimationDriven", true);
-		// Mount->SetGraphVariableBool("bAnimationDriven", true);
-		// a_passenger->SetGraphVariableBool("bSprintOK", false);
-		// RE::SendHUDMessage::ShowHUDMessage("Adjusted Mount for NPC");
 
 		static bool IsHorse(RE::Actor *Actor)
 		{
@@ -173,9 +126,6 @@ namespace hooks
 			static animEventHandler singleton;
 			return &singleton;
 		}
-
-		// // override BSTEventSink
-		// virtual RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent *a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent> *a_eventSource) override;
 
 		/*Hook anim event sink*/
 		static void Register(bool player, bool NPC)
