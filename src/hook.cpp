@@ -99,7 +99,7 @@ namespace hooks
 			if (a_actor)
 			{
 				RE::NiPointer<RE::Actor> RiderPtr;
-				if (a_actor->GetMountedBy(RiderPtr) && RiderPtr && !RiderPtr->IsPlayerRef() && RiderPtr->GetDisplayFullName() == "Inigo")
+				if (a_actor->GetMountedBy(RiderPtr) && RiderPtr && !RiderPtr->IsPlayerRef() && strcmp(RiderPtr->GetDisplayFullName(), "Inigo") == 0)
 				{
 					OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
 					// OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 3000ms, "Horse_Update"));
