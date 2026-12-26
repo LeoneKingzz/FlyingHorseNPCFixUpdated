@@ -32,12 +32,23 @@ namespace hooks
 		void Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now);
 		static bool BindPapyrusFunctions(VM *vm);
 		static void foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
+		static void GiveActorPackage(RE::Actor *a_actor);
 
 		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string)
 		{
 			auto result = false;
 			a_actor->GetGraphVariableBool(a_string, result);
 			return result;
+		}
+
+		static bool CallActorUtil(const char *a_fn, RE::Actor *a_actor, RE::TESPackage *a_pkg, bool a_add)
+		{
+			auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			if (!vm || !a_actor || !a_pkg || !vm->TypeIsValid(RE::BSFixedString("ActorUtil")))
+				return false;
+			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> none;
+			RE::BSScript::IFunctionArguments *args = a_add ? RE::MakeFunctionArguments(static_cast<RE::Actor *>(a_actor), static_cast<RE::TESPackage *>(a_pkg), static_cast<std::int32_t>(100), static_cast<std::int32_t>(1)) : RE::MakeFunctionArguments(static_cast<RE::Actor *>(a_actor), static_cast<RE::TESPackage *>(a_pkg));
+			return vm->DispatchStaticCall(RE::BSFixedString("ActorUtil"), RE::BSFixedString(a_fn), args, none);
 		}
 
 		static void Call_Papyrus_Function(RE::Actor *a_actor, RE::BSFixedString scriptName, RE::BSFixedString functionName, RE::BSScript::IFunctionArguments *a_args)

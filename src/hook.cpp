@@ -24,6 +24,23 @@ namespace hooks
 		}
 	}
 
+	void OnMeleeHitHook::GiveActorPackage(RE::Actor *a_actor)
+	{
+		auto dh = RE::TESDataHandler::GetSingleton();
+		auto pkg = dh ? dh->LookupForm<RE::TESPackage>(0xB02, "FOMS.esp") : nullptr;
+
+		if (!pkg){
+			return;
+		}
+		bool overrideSet = CallActorUtil("AddPackageOverride", a_actor, pkg, true);
+		logger::info("trip: package override through PapyrusUtil {}", overrideSet ? "sent" : "NOT available (PapyrusUtil missing?) - using the game's created-package call");
+
+		if (!overrideSet){
+			a_actor->PutCreatedPackage(pkg, true, false, true);
+		}
+		// a_actor->EvaluatePackage(true, false);
+	}
+
 	void OnMeleeHitHook::ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride)
 	{
 		if(!a_actor->IsOnMount())
@@ -32,11 +49,13 @@ namespace hooks
 			GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
 		}else
 		{
-			if(needsPacOverride){
-				Call_Papyrus_Function(a_actor, "foms_scrcore", "foms_addPacOverride", RE::MakeFunctionArguments(std::bit_cast<RE::Actor *>(a_actor)));
+			if(needsPacOverride)
+			{
+				GiveActorPackage(a_actor);
+				// Call_Papyrus_Function(a_actor, "foms_scrcore", "foms_addPacOverride", RE::MakeFunctionArguments(std::bit_cast<RE::Actor *>(a_actor)));
 			}
-			a_actor->EvaluatePackage();
-			a_horse->EvaluatePackage();
+			a_actor->EvaluatePackage(true);
+			a_horse->EvaluatePackage(true);
 			a_horse->AsActorValueOwner()->SetActorValue(RE::ActorValue::kSpeedMult, 130.0f);
 		}
 	}
