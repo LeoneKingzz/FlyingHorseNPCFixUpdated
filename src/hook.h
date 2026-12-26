@@ -6,6 +6,10 @@ static float& g_deltaTime = (*(float*)RELOCATION_ID(523660, 410199).address());
 
 namespace hooks
 {
+	using VM = RE::BSScript::Internal::VirtualMachine;
+	using StackID = RE::VMStackID;
+#define STATIC_ARGS [[maybe_unused]] VM *a_vm, [[maybe_unused]] StackID a_stackID, RE::StaticFunctionTag *
+
 	class OnMeleeHitHook
 	{
 	public:
@@ -26,13 +30,8 @@ namespace hooks
 		void Update(RE::Actor *a_actor, float a_delta);
 		void RegisterforUpdate(RE::Actor *a_actor, std::tuple<RE::FormID , std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string> data);
 		void Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now);
-
-		static void SetFlyState(RE::Actor *a_actor, RE::FLY_STATE a_state)
-		{
-			using func_t = bool (*)(RE::Actor *, std::uint32_t);
-			static REL::Relocation<func_t> func{RELOCATION_ID(36922, 37947)};
-			func(a_actor, static_cast<std::uint32_t>(a_state));
-		}
+		static bool BindPapyrusFunctions(VM *vm);
+		static void foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse);
 
 		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string)
 		{
@@ -41,27 +40,7 @@ namespace hooks
 			return result;
 		}
 
-		static void FixMount(RE::Actor *a_passenger, RE::Actor *a_horse)
-		{
-			auto console = RE::UI::GetSingleton()->GetMenu<RE::Console>();
-			if (!console)
-			{
-				return;
-			}
-			console->SetSelectedRef(a_passenger);
-			console->ExecuteCommand("tcl");
-		}
-
-		static bool IsHorse(RE::Actor *Actor)
-		{
-			// TODO: Does it cover all the cases?
-			if (Actor->IsHorse() || Actor->IsAMount())
-			{
-				return true;
-			}
-
-			return false;
-		}
+		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse);
 
 	private:
 		OnMeleeHitHook() = default;

@@ -96,8 +96,8 @@ namespace util
 
 void Load(bool VR);
 void Init();
-// void PreLoad();
-// void onSKSEInit();
+void PreLoad();
+void onSKSEInit();
 
 void InitializeLog()
 {
@@ -138,8 +138,8 @@ extern "C" DLLEXPORT  bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface * a
 
 	SKSE::Init(a_skse);
 
-	// PreLoad();
-	// onSKSEInit();
+	PreLoad();
+	onSKSEInit();
 	Init();
 	const auto ver = a_skse->RuntimeVersion();
 	if (ver == SKSE::RUNTIME_LATEST_VR){

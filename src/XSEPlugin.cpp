@@ -24,7 +24,15 @@ void Init()
 
 void Load([[maybe_unused]] bool VR)
 {
-    // hooks::OnMeleeHitHook::install_protected();
-    // hooks::InstallCombat(VR);
-    // hooks::DrinkPotionHook::Install();
+    hooks::OnMeleeHitHook::install_protected();
+}
+
+void onSKSEInit()
+{
+    const auto papyrus = SKSE::GetPapyrusInterface();
+    papyrus->Register(hooks::OnMeleeHitHook::BindPapyrusFunctions);
+}
+
+void PreLoad()
+{
 }

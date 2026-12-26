@@ -5,6 +5,35 @@
 
 namespace hooks
 {
+
+	bool OnMeleeHitHook::BindPapyrusFunctions(VM *vm)
+	{
+		vm->RegisterFunction("foms_EnsureActorMounted", "foms_nativefunctions", foms_EnsureActorMounted);
+		return true;
+	}
+
+	void OnMeleeHitHook::foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse)
+	{
+		if (a_actor && a_horse)
+		{
+			GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
+		}
+	}
+
+	void OnMeleeHitHook::ReMount(RE::Actor *a_actor, RE::Actor *a_horse)
+	{
+		if(!a_actor->IsOnMount())
+		{
+			a_horse->ActivateRef(a_actor, 1, nullptr, 1, false);
+			GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
+		}else
+		{
+			a_actor->EvaluatePackage();
+			a_horse->EvaluatePackage();
+			a_horse->AsActorValueOwner()->SetActorValue(RE::ActorValue::kSpeedMult, 130.0f);
+		}
+	}
+
 	class OurEventSink :
 	    public RE::BSTEventSink<RE::TESObjectLoadedEvent>
 	{
@@ -23,59 +52,8 @@ namespace hooks
 
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESObjectLoadedEvent *event, RE::BSTEventSource<RE::TESObjectLoadedEvent> *)
 		{
-			if (auto a_actor = RE::TESForm::LookupByID<RE::Actor>(event->formID); a_actor)
-			{
-				if (event->loaded)
-				{
-					/*SKSE::log::trace("Loaded {}, pad5 {}, pad6 {}"
-						, Actor->GetName()
-						, std::bitset<8>(Event->pad5).to_string().c_str()
-						, std::bitset<16>(Event->pad6).to_string().c_str());*/
-
-					if (OnMeleeHitHook::IsHorse(a_actor))
-					{
-						//	SKSE::log::trace("AddAnimationGraphEventSink: {}", Actor->GetName());
-						// Actor->AddAnimationGraphEventSink(animEventHandler::GetSingleton());
-
-						// if (!GetPostLoadGame())
-						// {
-						// 	return RE::BSEventNotifyControl::kContinue;
-						// }
-
-						RE::NiPointer<RE::Actor> RiderPtr;
-
-						if (a_actor->GetMountedBy(RiderPtr))
-						{
-							OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
-						}
-						
-					}
-					else if (a_actor->IsOnMount())
-					{
-						// if (!GetPostLoadGame())
-						// {
-						// 	return RE::BSEventNotifyControl::kContinue;
-						// }
-
-						RE::NiPointer<RE::Actor> RidePtr;
-
-						if (a_actor->GetMount(RidePtr))
-						{
-							if (OnMeleeHitHook::IsHorse(RidePtr.get()))
-							{
-								OnMeleeHitHook::FixMount(a_actor, RidePtr.get());
-							}
-						}
-					}
-				}
-				else
-				{
-					if (OnMeleeHitHook::IsHorse(a_actor))
-					{
-						//	SKSE::log::trace("RemoveAnimationGraphEventSink: {}", Actor->GetName());
-						// Actor->RemoveAnimationGraphEventSink(animEventHandler::GetSingleton());
-					}
-				}
+			if(!event){
+				return RE::BSEventNotifyControl::kContinue;
 			}
 
 			return RE::BSEventNotifyControl::kContinue;
@@ -96,15 +74,6 @@ namespace hooks
 		{
 		case "SoundPlay.NPCHorseMount"_h:
 		case "SoundPlay.NPCHorseDismount"_h:
-			if (a_actor)
-			{
-				RE::NiPointer<RE::Actor> RiderPtr;
-				if (a_actor->GetMountedBy(RiderPtr) && RiderPtr && !RiderPtr->IsPlayerRef() && strcmp(RiderPtr->GetDisplayFullName(), "Inigo") == 0)
-				{
-					OnMeleeHitHook::FixMount(RiderPtr.get(), a_actor);
-					// OnMeleeHitHook::GetSingleton()->RegisterforUpdate(RiderPtr.get(), std::forward_as_tuple(a_actor->formID, std::chrono::steady_clock::now(), 3000ms, "Horse_Update"));
-				}
-			}
 			break;
 
 		default:
@@ -162,7 +131,7 @@ namespace hooks
 						case "Horse_Update"_h:
 							if (const auto a_horse = RE::TESForm::LookupByID<RE::Actor>(std::get<0>(data)); a_horse)
 							{
-								OnMeleeHitHook::FixMount(a_actor, a_horse);
+								ReMount(a_actor, a_horse);
 							}
 
 							break;
