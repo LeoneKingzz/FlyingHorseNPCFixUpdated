@@ -31,7 +31,7 @@ namespace hooks
 		void RegisterforUpdate(RE::Actor *a_actor, std::tuple<RE::FormID , std::chrono::steady_clock::time_point, std::chrono::milliseconds, std::string> data);
 		void Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now);
 		static bool BindPapyrusFunctions(VM *vm);
-		static void foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse);
+		static void foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
 
 		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string)
 		{
@@ -40,7 +40,36 @@ namespace hooks
 			return result;
 		}
 
-		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse);
+		static void Call_Papyrus_Function(RE::Actor *a_actor, RE::BSFixedString scriptName, RE::BSFixedString functionName, RE::BSScript::IFunctionArguments *a_args)
+		{
+			if (auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton(); vm)
+			{
+				if (RE::TESForm *form = std::move(a_actor); form)
+				{
+					if (auto policy = vm->GetObjectHandlePolicy(); policy)
+					{
+						if (RE::VMHandle handle = policy->GetHandleForObject(form->GetFormType(), form); handle)
+						{
+							if (handle == policy->EmptyHandle())
+							{
+								return;
+							}
+
+							RE::BSTSmartPointer<RE::BSScript::Object> object;
+							RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result;
+
+							if (vm->FindBoundObject(handle, scriptName.c_str(), object))
+							{
+								vm->DispatchMethodCall1(object, functionName, a_args, result);
+								// logger::info("actor reference valid");
+							}
+						}
+					}
+				}
+			}
+		}
+
+		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
 
 	private:
 		OnMeleeHitHook() = default;

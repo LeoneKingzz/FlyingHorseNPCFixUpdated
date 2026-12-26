@@ -12,15 +12,19 @@ namespace hooks
 		return true;
 	}
 
-	void OnMeleeHitHook::foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse)
+	void OnMeleeHitHook::foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride)
 	{
 		if (a_actor && a_horse)
 		{
-			GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
+			if(needsPacOverride){
+				GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "HorsePac_Update"));
+			}else{
+				GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
+			}
 		}
 	}
 
-	void OnMeleeHitHook::ReMount(RE::Actor *a_actor, RE::Actor *a_horse)
+	void OnMeleeHitHook::ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride)
 	{
 		if(!a_actor->IsOnMount())
 		{
@@ -28,6 +32,9 @@ namespace hooks
 			GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
 		}else
 		{
+			if(needsPacOverride){
+				Call_Papyrus_Function(a_actor, "foms_scrcore", "foms_addPacOverride", RE::MakeFunctionArguments(std::bit_cast<RE::Actor *>(a_actor)));
+			}
 			a_actor->EvaluatePackage();
 			a_horse->EvaluatePackage();
 			a_horse->AsActorValueOwner()->SetActorValue(RE::ActorValue::kSpeedMult, 130.0f);
@@ -132,6 +139,14 @@ namespace hooks
 							if (const auto a_horse = RE::TESForm::LookupByID<RE::Actor>(std::get<0>(data)); a_horse)
 							{
 								ReMount(a_actor, a_horse);
+							}
+
+							break;
+
+						case "HorsePac_Update"_h:
+							if (const auto a_horse = RE::TESForm::LookupByID<RE::Actor>(std::get<0>(data)); a_horse)
+							{
+								ReMount(a_actor, a_horse, true);
 							}
 
 							break;
