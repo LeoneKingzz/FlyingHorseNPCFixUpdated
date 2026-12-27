@@ -46,7 +46,15 @@ namespace hooks
 		if(!a_actor->IsOnMount())
 		{
 			a_horse->ActivateRef(a_actor, 1, nullptr, 1, false);
-			GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
+
+			if (needsPacOverride)
+			{
+				GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "HorsePac_Update"));
+			}
+			else
+			{
+				GetSingleton()->RegisterforUpdate(a_actor, std::forward_as_tuple(a_horse->formID, std::chrono::steady_clock::now(), 5000ms, "Horse_Update"));
+			}
 		}else
 		{
 			if(needsPacOverride)
