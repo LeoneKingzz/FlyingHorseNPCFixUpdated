@@ -44,6 +44,16 @@ namespace hooks
 		return result;
 	}
 
+	bool OnMeleeHitHook::Dismount(RE::TESIdleForm *idle, RE::Actor *a_protagonist, RE::Actor *a_target)
+	{
+		if (!idle || !a_protagonist || !a_target || !a_protagonist->GetActorRuntimeData().currentProcess)
+		{
+			return false;
+		}
+
+		return a_protagonist->GetActorRuntimeData().currentProcess->PlayIdle(a_protagonist, idle, a_target);
+	}
+
 	void OnMeleeHitHook::register_ActorDisMount(RE::Actor *a_actor, std::chrono::milliseconds a_time, bool removePacOverride)
 	{
 
@@ -75,7 +85,7 @@ namespace hooks
 
 					if (a_actor->GetMount(a_horsePtr) && a_horsePtr)
 					{
-						if (a_horsePtr->ActivateRef(a_actor, 1, nullptr, 1, false))
+						if (Dismount(RE::TESForm::LookupByEditorID<RE::TESIdleForm>("Dismount"), a_actor, a_horsePtr.get()))
 						{
 							if(removePacOverride)
 							{
@@ -84,19 +94,25 @@ namespace hooks
 
 							a_actor->EvaluatePackage(true);
 
-						}else{
+							logger::info("Dismounted Succesfully");
+							
+						}else
+						{
+							logger::info("Dismount failed. Retrying");
 							register_ActorDisMount(a_actor, 500ms, removePacOverride);
 							return;
 						}
 
 					}else
 					{
+						logger::info("Horse not found for dismount. Retrying");
 						register_ActorDisMount(a_actor, 100ms, removePacOverride);
 						return;
 					}
 
 				}else
 				{
+					logger::info("Player is on mount. Aborting");
 					return;
 				}
 			}

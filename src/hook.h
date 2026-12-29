@@ -83,6 +83,8 @@ namespace hooks
 			}
 		}
 
+		static bool Dismount(RE::TESIdleForm *idle, RE::Actor *a_protagonist, RE::Actor *a_target);
+
 		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
 
 		static void CheckMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false, bool a_register = false);
