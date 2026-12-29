@@ -94,25 +94,25 @@ namespace hooks
 
 							a_actor->EvaluatePackage(true);
 
-							logger::info("Dismounted Succesfully");
+							// logger::info("Dismounted Succesfully");
 							
 						}else
 						{
-							logger::info("Dismount failed. Retrying");
+							// logger::info("Dismount failed. Retrying");
 							register_ActorDisMount(a_actor, 500ms, removePacOverride);
 							return;
 						}
 
 					}else
 					{
-						logger::info("Horse not found for dismount. Retrying");
+						// logger::info("Horse not found for dismount. Retrying");
 						register_ActorDisMount(a_actor, 100ms, removePacOverride);
 						return;
 					}
 
 				}else
 				{
-					logger::info("Player is on mount. Aborting");
+					// logger::info("Player is on mount. Aborting");
 					return;
 				}
 			}
@@ -131,7 +131,7 @@ namespace hooks
 		if(add)
 		{
 			bool overrideSet = CallActorUtil("AddPackageOverride", a_actor, pkg, true);
-			logger::info("trip: package override through PapyrusUtil {}", overrideSet ? "sent" : "NOT available (PapyrusUtil missing?) - using the game's created-package call");
+			// logger::info("trip: package override through PapyrusUtil {}", overrideSet ? "sent" : "NOT available (PapyrusUtil missing?) - using the game's created-package call");
 
 			if (!overrideSet)
 			{
