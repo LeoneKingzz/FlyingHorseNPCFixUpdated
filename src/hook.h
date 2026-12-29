@@ -32,7 +32,10 @@ namespace hooks
 		void Process_Updates(RE::Actor *a_actor, std::chrono::steady_clock::time_point time_now);
 		static bool BindPapyrusFunctions(VM *vm);
 		static void foms_EnsureActorMounted(STATIC_ARGS, RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
-		static void GiveActorPackage(RE::Actor *a_actor);
+		static void foms_EnsureActorDisMounted(STATIC_ARGS, RE::Actor *a_actor, bool removePacOverride = false);
+		static bool foms_IsRidingWithPlayer(STATIC_ARGS, RE::Actor *a_actor);
+		static void register_ActorDisMount(RE::Actor *a_actor, std::chrono::milliseconds a_time, bool removePacOverride = false);
+		static void AdjustActorPackage(RE::Actor *a_actor, bool add);
 
 		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string)
 		{
@@ -81,6 +84,8 @@ namespace hooks
 		}
 
 		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
+
+		static void CheckMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false, bool a_register = false);
 
 	private:
 		OnMeleeHitHook() = default;
