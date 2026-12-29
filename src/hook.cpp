@@ -73,7 +73,7 @@ namespace hooks
 				
 				if (!player->IsOnMount() || player->AsActorState()->GetSitSleepState() == RE::SIT_SLEEP_STATE::kWantToStand)
 				{
-					if (Dismount(a_actor))
+					if (Call_Papyrus_Function(a_actor, "Actor", "Dismount", RE::MakeFunctionArguments()))
 					{
 						if (removePacOverride)
 						{

@@ -37,13 +37,6 @@ namespace hooks
 		static void register_ActorDisMount(RE::Actor *a_actor, std::chrono::milliseconds a_time, bool removePacOverride = false);
 		static void AdjustActorPackage(RE::Actor *a_actor, bool add);
 
-		static bool Dismount(RE::Actor *a_actor)
-		{
-			using func_t = bool (*)(RE::Actor *);
-			static REL::Relocation<func_t> func{RELOCATION_ID(36882, 37906)};
-			return func(a_actor);
-		}
-
 		static bool GetBoolVariable(RE::Actor *a_actor, std::string a_string)
 		{
 			auto result = false;
