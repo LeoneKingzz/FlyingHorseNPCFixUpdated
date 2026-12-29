@@ -56,28 +56,11 @@ namespace hooks
 
 		static bool Call_Papyrus_Function(RE::Actor *a_actor, RE::BSFixedString scriptName, RE::BSFixedString functionName, RE::BSScript::IFunctionArguments *a_args)
 		{
-			if (auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton(); vm && vm->TypeIsValid(scriptName))
-			{
-				if (RE::TESForm *form = std::move(a_actor); form)
-				{
-					if (auto policy = vm->GetObjectHandlePolicy(); policy)
-					{
-						if (RE::VMHandle handle = policy->GetHandleForObject(form->GetFormType(), form); handle)
-						{
-							if (handle == policy->EmptyHandle())
-							{
-								return false;
-							}
-
-							RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result;
-
-							return vm->DispatchStaticCall(scriptName, functionName, a_args, result);
-						}
-					}
-				}
-			}
-
-			return false;
+			auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			if (!vm || !a_actor || !vm->TypeIsValid(scriptName))
+				return false;
+			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> none;
+			return vm->DispatchStaticCall(scriptName, functionName, a_args, none);
 		}
 
 		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
