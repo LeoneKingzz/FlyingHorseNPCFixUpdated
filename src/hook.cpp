@@ -69,7 +69,7 @@ namespace hooks
 
 			if (a_actor->IsOnMount())
 			{
-				if (!RE::PlayerCharacter::GetSingleton()->IsOnMount())
+				if (!RE::PlayerCharacter::GetSingleton()->IsOnMount() || RE::PlayerCharacter::GetSingleton()->AsActorState()->GetSitSleepState() == RE::SIT_SLEEP_STATE::kWantToStand)
 				{
 					RE::NiPointer<RE::Actor> a_horsePtr;
 
