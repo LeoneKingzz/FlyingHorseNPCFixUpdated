@@ -71,24 +71,32 @@ namespace hooks
 			{
 				if (!RE::PlayerCharacter::GetSingleton()->IsOnMount())
 				{
-					if (Call_Papyrus_Function(a_actor, "Actor", "Dismount", RE::MakeFunctionArguments()))
+					RE::NiPointer<RE::Actor> a_horsePtr;
+
+					if (a_actor->GetMount(a_horsePtr) && a_horsePtr)
 					{
-						if (removePacOverride)
+						if (a_horsePtr->ActivateRef(a_actor, 1, nullptr, 1, false))
 						{
-							AdjustActorPackage(a_actor, false);
+							if(removePacOverride)
+							{
+								AdjustActorPackage(a_actor, false);
+							}
+
+							a_actor->EvaluatePackage(true);
+
+						}else{
+							register_ActorDisMount(a_actor, 500ms, removePacOverride);
+							return;
 						}
 
-						a_actor->EvaluatePackage(true);
-					}
-					else
+					}else
 					{
-						register_ActorDisMount(a_actor, 500ms, removePacOverride);
+						register_ActorDisMount(a_actor, 100ms, removePacOverride);
 						return;
 					}
 
 				}else
 				{
-					logger::info("Player is on mount. Aborting");
 					return;
 				}
 			}
@@ -147,6 +155,7 @@ namespace hooks
 			if(needsPacOverride)
 			{
 				AdjustActorPackage(a_actor, true);
+				// Call_Papyrus_Function(a_actor, "foms_scrcore", "foms_addPacOverride", RE::MakeFunctionArguments(std::bit_cast<RE::Actor *>(a_actor)));
 			}
 			a_actor->EvaluatePackage(true);
 			a_horse->EvaluatePackage(true);

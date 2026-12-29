@@ -54,13 +54,33 @@ namespace hooks
 			return vm->DispatchStaticCall(RE::BSFixedString("ActorUtil"), RE::BSFixedString(a_fn), args, none);
 		}
 
-		static bool Call_Papyrus_Function(RE::Actor *a_actor, RE::BSFixedString scriptName, RE::BSFixedString functionName, RE::BSScript::IFunctionArguments *a_args)
+		static void Call_Papyrus_Function(RE::Actor *a_actor, RE::BSFixedString scriptName, RE::BSFixedString functionName, RE::BSScript::IFunctionArguments *a_args)
 		{
-			auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
-			if (!vm || !a_actor || !vm->TypeIsValid(scriptName))
-				return false;
-			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> none;
-			return vm->DispatchStaticCall(scriptName, functionName, a_args, none);
+			if (auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton(); vm)
+			{
+				if (RE::TESForm *form = std::move(a_actor); form)
+				{
+					if (auto policy = vm->GetObjectHandlePolicy(); policy)
+					{
+						if (RE::VMHandle handle = policy->GetHandleForObject(form->GetFormType(), form); handle)
+						{
+							if (handle == policy->EmptyHandle())
+							{
+								return;
+							}
+
+							RE::BSTSmartPointer<RE::BSScript::Object> object;
+							RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result;
+
+							if (vm->FindBoundObject(handle, scriptName.c_str(), object))
+							{
+								vm->DispatchMethodCall1(object, functionName, a_args, result);
+								// logger::info("actor reference valid");
+							}
+						}
+					}
+				}
+			}
 		}
 
 		static void ReMount(RE::Actor *a_actor, RE::Actor *a_horse, bool needsPacOverride = false);
