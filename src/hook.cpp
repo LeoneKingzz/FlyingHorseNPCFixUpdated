@@ -81,7 +81,6 @@ namespace hooks
 						}
 
 						a_actor->EvaluatePackage(true);
-						logger::info("Dismounted Successfully");
 					}
 					else
 					{
