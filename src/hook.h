@@ -39,8 +39,8 @@ namespace hooks
 
 		static bool Dismount(RE::Actor *a_actor)
 		{
-			using func_t = bool (*)(RE::Actor *);
-			static REL::Relocation<func_t> func{RELOCATION_ID(36882, 37906)};
+			using func_t = decltype(&Dismount);
+			REL::Relocation<func_t> func{RELOCATION_ID(36882, 37906)};
 			return func(a_actor);
 		}
 
