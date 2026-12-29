@@ -69,7 +69,9 @@ namespace hooks
 
 			if (a_actor->IsOnMount())
 			{
-				if (!RE::PlayerCharacter::GetSingleton()->IsOnMount())
+				auto player = RE::PlayerCharacter::GetSingleton();
+				
+				if (!player->IsOnMount() || player->AsActorState()->GetSitSleepState() == RE::SIT_SLEEP_STATE::kWantToStand)
 				{
 					if (Call_Papyrus_Function(a_actor, "Actor", "Dismount", RE::MakeFunctionArguments()))
 					{
